@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Zomato AI Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Hold the first paint only when GSAP will animate the entrance, so content
+    // does not flash before it moves. A fallback timer reveals the page if GSAP fails.
+    (function () {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) return;
+      document.documentElement.classList.add("gsap-pending");
+      window.setTimeout(function () {
+        document.documentElement.classList.remove("gsap-pending");
+      }, 2500);
+    })();
+  </script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="material-symbols-outlined icon-brand">restaurant</span>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Zomato AI Recommender</span>
+            <span class="brand-subtitle">Personalized restaurant picks, ranked and explained by AI</span>
+          </div>
+        </div>
+        <div id="api-status" class="status-pill status-checking" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="api-status-text" class="status-text">Checking API…</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="layout">
+        <aside class="panel preferences" aria-labelledby="preferences-title">
+          <div class="panel-heading">
+            <h1 id="preferences-title" class="headline-md">Your preferences</h1>
+            <p class="body-md muted">Tell us where, what, and how much you want to spend.</p>
+          </div>
+
+          <div id="dropdown-note" class="dropdown-note" role="status" hidden>
+            <span class="material-symbols-outlined icon-note" aria-hidden="true">info</span>
+            <p>Suggestions could not be loaded. You can type a location or cuisine.</p>
+          </div>
+
+          <form id="preferences-form" class="form" novalidate>
+            <div class="field" id="location-field">
+              <label for="location" class="field-label">Location</label>
+              <div class="input-wrap combobox-wrap">
+                <span class="material-symbols-outlined input-icon input-icon-left" id="location-icon" aria-hidden="true">search</span>
+                <input
+                  id="location"
+                  name="location"
+                  type="text"
+                  value="Banashankari"
+                  placeholder="Search Bangalore locality..."
+                  autocomplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="location-list"
+                  aria-describedby="location-hint location-error"
+                  class="input input-with-icons"
+                >
+                <span class="material-symbols-outlined input-icon input-icon-right" id="location-chevron" aria-hidden="true">expand_more</span>
+                <ul id="location-list" class="option-list" role="listbox" aria-label="Locations" hidden></ul>
+              </div>
+              <span id="location-error" class="field-error" role="alert" hidden>Location is required.</span>
+              <span id="location-hint" class="field-hint">Bangalore locality from the dataset</span>
+            </div>
+
+            <fieldset class="field budget-field">
+              <legend class="field-label">Budget</legend>
+              <div class="segmented" role="radiogroup" aria-label="Budget">
+                <span class="segment-indicator" aria-hidden="true"></span>
+                <button type="button" class="segment" role="radio" aria-checked="false" data-budget="low" tabindex="-1">
+                  <span class="material-symbols-outlined segment-check" aria-hidden="true">check</span>
+                  <span>Low</span>
+                </button>
+                <button type="button" class="segment is-selected" role="radio" aria-checked="true" data-budget="medium" tabindex="0">
+                  <span class="material-symbols-outlined segment-check" aria-hidden="true">check</span>
+                  <span>Medium</span>
+                </button>
+                <button type="button" class="segment" role="radio" aria-checked="false" data-budget="high" tabindex="-1">
+                  <span class="material-symbols-outlined segment-check" aria-hidden="true">check</span>
+                  <span>High</span>
+                </button>
+              </div>
+            </fieldset>
+
+            <div class="field" id="cuisine-field">
+              <label for="cuisine" class="field-label">Cuisine</label>
+              <div class="input-wrap combobox-wrap">
+                <span class="material-symbols-outlined input-icon input-icon-left" id="cuisine-icon" aria-hidden="true">search</span>
+                <input
+                  id="cuisine"
+                  name="cuisine"
+                  type="text"
+                  value="Italian"
+                  placeholder="(any)"
+                  autocomplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="cuisine-list"
+                  class="input input-with-icons"
+                >
+                <span class="material-symbols-outlined input-icon input-icon-right" id="cuisine-chevron" aria-hidden="true">expand_more</span>
+                <ul id="cuisine-list" class="option-list" role="listbox" aria-label="Cuisines" hidden></ul>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label for="min-rating" class="field-label">Minimum rating</label>
+                <span class="rating-value tabular">
+                  <span id="min-rating-value">4.0</span>
+                  <span class="material-symbols-outlined star" aria-hidden="true">star</span>
+                </span>
+              </div>
+              <input id="min-rating" name="min_rating" type="range" min="0" max="5" step="0.1" value="4.0" class="range">
+              <span class="field-hint">Set to 0 to disable the rating filter</span>
+            </div>
+
+            <div class="field">
+              <label for="additional" class="field-label">Additional preferences</label>
+              <textarea
+                id="additional"
+                name="additional_preferences"
+                rows="3"
+                maxlength="2000"
+                placeholder="e.g. family-friendly, outdoor seating, quick service"
+                class="input textarea"
+              ></textarea>
+            </div>
+
+            <button id="submit-button" type="submit" class="btn btn-primary">
+              <span id="submit-spinner" class="spinner spinner-muted" aria-hidden="true" hidden></span>
+              <span id="submit-label">Get recommendations</span>
+            </button>
+
+            <details id="advanced" class="disclosure advanced">
+              <summary class="disclosure-summary">
+                <span>Advanced options</span>
+                <span class="material-symbols-outlined disclosure-icon" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="disclosure-body advanced-body">
+                <div class="field-row">
+                  <label for="use-llm" class="field-label">Use LLM ranking</label>
+                  <input id="use-llm" type="checkbox" class="checkbox" checked>
+                </div>
+                <div class="field">
+                  <div class="field-row">
+                    <label for="num-results" class="field-label">Number of results</label>
+                    <span id="num-results-value" class="field-label tabular">5</span>
+                  </div>
+                  <input id="num-results" type="range" min="1" max="10" step="1" value="5" class="range">
+                </div>
+                <div class="field">
+                  <label for="api-base" class="field-label">API base URL</label>
+                  <input id="api-base" type="url" value="http://127.0.0.1:8000" class="input input-compact" spellcheck="false">
+                </div>
+              </div>
+            </details>
+          </form>
+        </aside>
+
+        <section id="results" class="results" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="app.js"></script>
+  <script src="animations.js"></script>
+</body>
+</html>

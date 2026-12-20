@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zomato AI Recommender — Recommendation Results</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0E0F12',
+        'on-surface': '#F4F1EC',
+        'on-surface-variant': '#A7A39C',
+        'outline': '#7C7973',
+        'outline-variant': '#2C303A',
+        'surface-container': '#17191F',
+        'on-surface-container': '#F4F1EC',
+        'surface-container-high': '#1F222A',
+        'on-surface-container-high': '#F4F1EC',
+        'primary': '#E23744',
+        'on-primary': '#0C0D10',
+        'primary-hover': '#F04B58',
+        'brand-red': '#E23744',
+        'rating-gold': '#F5B942',
+        'success': '#3DDC97',
+        'success-container': '#102820',
+        'on-success-container': '#3DDC97',
+        'warning': '#F0B429',
+        'warning-container': '#261F10',
+        'on-warning-container': '#F0B429',
+        'error': '#FF6B6B',
+        'error-container': '#2A1416',
+        'on-error-container': '#FF6B6B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"DM Sans"', 'sans-serif'],
+        'headline': ['"DM Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-outline-variant bg-surface-container">
+      <div class="max-w-[1360px] mx-auto px-gutter-xl py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">restaurant</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-sm text-on-surface">Zomato AI Recommender</span>
+            <span class="font-body text-label-md text-on-surface-variant">Personalized restaurant picks, ranked and explained by AI</span>
+          </div>
+        </div>
+        <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-success-container border border-success/30 shrink-0" role="status">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <span class="font-label text-label-md text-on-success-container tabular-nums">API healthy · 51,704 restaurants</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Workspace -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-xl py-gutter-xl">
+      <div class="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-gutter-xl items-start">
+        <!-- Left Column: Preference Panel -->
+        <aside class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-md text-on-surface">Your preferences</h1>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty">Tell us where, what, and how much you want to spend.</p>
+          </div>
+
+          <form class="flex flex-col gap-gutter-lg" onsubmit="return false;">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Location</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                <input type="text" value="Banashankari" aria-describedby="location-hint" class="w-full min-h-[44px] rounded bg-surface-container-high border border-outline-variant pl-10 pr-10 py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 pointer-events-none" aria-hidden="true">expand_more</span>
+              </div>
+              <span id="location-hint" class="font-label text-label-sm text-on-surface-variant">Bangalore locality from the dataset</span>
+            </label>
+
+            <fieldset class="flex flex-col gap-gutter-xs">
+              <legend class="font-label text-label-md text-on-surface pb-gutter-xs">Budget</legend>
+              <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded bg-surface-container-high border border-outline-variant" role="radiogroup" aria-label="Budget">
+                <button type="button" role="radio" aria-checked="false" class="min-h-10 rounded-sm px-gutter-sm font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Low</button>
+                <button type="button" role="radio" aria-checked="true" class="min-h-10 rounded-sm px-gutter-sm bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                  <span>Medium</span>
+                </button>
+                <button type="button" role="radio" aria-checked="false" class="min-h-10 rounded-sm px-gutter-sm font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">High</button>
+              </div>
+            </fieldset>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Cuisine</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                <input type="text" value="Italian" placeholder="(any)" class="w-full min-h-[44px] rounded bg-surface-container-high border border-outline-variant pl-10 pr-10 py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 pointer-events-none" aria-hidden="true">expand_more</span>
+              </div>
+            </label>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <label for="min-rating" class="font-label text-label-md text-on-surface">Minimum rating</label>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface tabular-nums">
+                  <span>4.0</span>
+                  <span class="material-symbols-outlined text-[16px] text-rating-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </span>
+              </div>
+              <input id="min-rating" type="range" min="0" max="5" step="0.1" value="4.0" class="w-full accent-primary cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span class="font-label text-label-sm text-on-surface-variant">Set to 0 to disable the rating filter</span>
+            </div>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Additional preferences</span>
+              <textarea rows="3" placeholder="e.g. family-friendly, outdoor seating, quick service" class="w-full rounded bg-surface-container-high border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none resize-none">family-friendly, relaxed meal</textarea>
+            </label>
+
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-md rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Get recommendations</span>
+            </button>
+
+            <details class="rounded-md bg-surface-container-high border border-outline-variant px-gutter-lg py-gutter-md">
+              <summary class="flex items-center justify-between cursor-pointer list-none font-label text-label-md text-on-surface-variant hover:text-on-surface">
+                <span>Advanced options</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+              </summary>
+            </details>
+          </form>
+        </aside>
+
+        <!-- Right Column: Recommendation Results -->
+        <section class="flex flex-col gap-gutter-lg">
+          <!-- AI Summary Banner -->
+          <div role="region" aria-label="AI recommendation summary" data-component-id="banner-success" data-component-type="banner" data-component-variant="success" class="rounded-lg bg-success-container border border-success/30 px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-on-success-container shrink-0 mt-0.5" aria-hidden="true">auto_awesome</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-success-container text-pretty">Here are the best Italian matches in Banashankari for a medium budget, chosen for strong ratings and a relaxed, family-friendly meal.</p>
+          </div>
+
+          <!-- Section Header & Metadata -->
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-lg text-on-surface">Top 5 recommendations</h2>
+            <p class="font-label text-label-md text-on-surface-variant tabular-nums">15 candidates considered · Ranked by AI</p>
+          </div>
+
+          <!-- Recommendation Cards -->
+          <div class="flex flex-col gap-gutter-lg">
+            <!-- #1 Onesta -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col gap-gutter-lg">
+              <header class="flex items-start justify-between gap-gutter-lg">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <span data-design-text-token="label-lg" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-lg tabular-nums shrink-0">#1</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface break-words">Onesta</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Pizza, Cafe, Italian</p>
+                  </div>
+                </div>
+                <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">4.6</span>
+                  <span class="material-symbols-outlined text-[16px] text-rating-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </div>
+              </header>
+              <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-gutter-sm">
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">payments</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">₹600 for two</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Banashankari</span>
+                </div>
+              </div>
+              <div class="rounded-md bg-surface-container-high border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Why this pick</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Onesta matches your Italian preference and medium budget, with a strong 4.6 rating and dishes that suit a relaxed meal for two.</p>
+              </div>
+              <footer class="flex items-center justify-end">
+                <a href="#" class="inline-flex items-center gap-gutter-xs text-primary-hover hover:text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">View on Zomato</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- #2 Toscano -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col gap-gutter-lg">
+              <header class="flex items-start justify-between gap-gutter-lg">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <span data-design-text-token="label-lg" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-lg tabular-nums shrink-0">#2</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface break-words">Toscano</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Italian, Continental</p>
+                  </div>
+                </div>
+                <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">4.4</span>
+                  <span class="material-symbols-outlined text-[16px] text-rating-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </div>
+              </header>
+              <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-gutter-sm">
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">payments</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">₹1,200 for two</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Banashankari</span>
+                </div>
+              </div>
+              <div class="rounded-md bg-surface-container-high border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Why this pick</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Toscano offers authentic Italian plates and a comfortable dining setting, while staying within a medium-to-comfortable spend for two.</p>
+              </div>
+              <footer class="flex items-center justify-end">
+                <a href="#" class="inline-flex items-center gap-gutter-xs text-primary-hover hover:text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">View on Zomato</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- #3 Little Italy -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col gap-gutter-lg">
+              <header class="flex items-start justify-between gap-gutter-lg">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <span data-design-text-token="label-lg" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-lg tabular-nums shrink-0">#3</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface break-words">Little Italy</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Italian</p>
+                  </div>
+                </div>
+                <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">4.3</span>
+                  <span class="material-symbols-outlined text-[16px] text-rating-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </div>
+              </header>
+              <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-gutter-sm">
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">payments</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">₹800 for two</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Banashankari</span>
+                </div>
+              </div>
+              <div class="rounded-md bg-surface-container-high border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Why this pick</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Little Italy is a dependable Italian choice nearby, with a rating above your 4.0 minimum and a menu suited to sharing.</p>
+              </div>
+              <footer class="flex items-center justify-end">
+                <a href="#" class="inline-flex items-center gap-gutter-xs text-primary-hover hover:text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">View on Zomato</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- #4 Pizza Bakery -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col gap-gutter-lg">
+              <header class="flex items-start justify-between gap-gutter-lg">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <span data-design-text-token="label-lg" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-lg tabular-nums shrink-0">#4</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface break-words">Pizza Bakery</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Pizza, Italian, Cafe</p>
+                  </div>
+                </div>
+                <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">4.5</span>
+                  <span class="material-symbols-outlined text-[16px] text-rating-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </div>
+              </header>
+              <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-gutter-sm">
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">payments</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">₹700 for two</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Banashankari</span>
+                </div>
+              </div>
+              <div class="rounded-md bg-surface-container-high border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Why this pick</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Pizza Bakery combines highly rated pizzas with cafe-style Italian food at a price that fits a medium budget.</p>
+              </div>
+              <footer class="flex items-center justify-end">
+                <a href="#" class="inline-flex items-center gap-gutter-xs text-primary-hover hover:text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">View on Zomato</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- #5 Brik Oven -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col gap-gutter-lg">
+              <header class="flex items-start justify-between gap-gutter-lg">
+                <div class="flex items-start gap-gutter-md min-w-0">
+                  <span data-design-text-token="label-lg" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-lg tabular-nums shrink-0">#5</span>
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface break-words">Brik Oven</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Pizza, Italian</p>
+                  </div>
+                </div>
+                <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant shrink-0">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">4.2</span>
+                  <span class="material-symbols-outlined text-[16px] text-rating-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </div>
+              </header>
+              <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-gutter-sm">
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">payments</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">₹900 for two</span>
+                </div>
+                <div class="inline-flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">location_on</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Banashankari</span>
+                </div>
+              </div>
+              <div class="rounded-md bg-surface-container-high border border-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Why this pick</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Brik Oven is a good fit if you want wood-fired pizza, with cuisine and pricing aligned to the preferences you entered.</p>
+              </div>
+              <footer class="flex items-center justify-end">
+                <a href="#" class="inline-flex items-center gap-gutter-xs text-primary-hover hover:text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">View on Zomato</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+
+          <!-- Collapsed Run Details Disclosure -->
+          <details class="rounded-lg bg-surface-container border border-outline-variant px-gutter-lg py-gutter-md">
+            <summary class="flex items-center justify-between cursor-pointer list-none font-label text-label-md text-on-surface-variant hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
+              <span>Run details</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+            </summary>
+            <dl class="pt-gutter-md mt-gutter-md border-t border-outline-variant grid grid-cols-2 gap-gutter-sm font-body text-body-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="text-on-surface-variant">candidates considered:</dt>
+                <dd class="text-on-surface tabular-nums">15</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="text-on-surface-variant">LLM used:</dt>
+                <dd class="text-on-surface">true</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <dt class="text-on-surface-variant">fallback:</dt>
+                <dd class="text-on-surface">false</dd>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm col-span-2">
+                <dt class="text-on-surface-variant">query:</dt>
+                <dd class="text-on-surface">Banashankari, medium, Italian, minimum rating 4.0</dd>
+              </div>
+            </dl>
+          </details>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,9 @@
+# Runtime dependencies installed by Vercel.
+# Local development and tests: pip install -r requirements-dev.txt
+pydantic>=2.6
+pydantic-settings>=2.2
+python-dotenv>=1.0
+pandas>=2.2
+pyarrow>=15.0
+openai>=1.30
+fastapi>=0.110

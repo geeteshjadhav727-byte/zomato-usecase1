@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zomato AI Recommender — Mobile API Error</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0E0F12',
+        'on-surface': '#F4F1EC',
+        'on-surface-variant': '#A7A39C',
+        'outline': '#7C7973',
+        'outline-variant': '#2C303A',
+        'surface-container': '#17191F',
+        'on-surface-container': '#F4F1EC',
+        'surface-container-high': '#1F222A',
+        'on-surface-container-high': '#F4F1EC',
+        'primary': '#E23744',
+        'on-primary': '#0C0D10',
+        'primary-hover': '#F04B58',
+        'brand-red': '#E23744',
+        'rating-gold': '#F5B942',
+        'success': '#3DDC97',
+        'success-container': '#102820',
+        'on-success-container': '#3DDC97',
+        'warning': '#F0B429',
+        'warning-container': '#261F10',
+        'on-warning-container': '#F0B429',
+        'error': '#FF6B6B',
+        'error-container': '#2A1416',
+        'on-error-container': '#FF6B6B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"DM Sans"', 'sans-serif'],
+        'headline': ['"DM Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Navigation Bar (API Unavailable) -->
+    <header class="border-b border-outline-variant bg-surface-container">
+      <div class="px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline text-headline-sm text-on-surface">Zomato AI Recommender</span>
+            <span class="font-body text-label-sm text-on-surface-variant">Personalized restaurant picks, ranked and explained by AI</span>
+          </div>
+        </div>
+        <div class="inline-flex items-center self-start gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-error-container border border-error/30" role="status">
+          <span class="w-2 h-2 rounded-full bg-error shrink-0" aria-hidden="true"></span>
+          <span class="font-label text-label-sm text-on-error-container">API unavailable</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stacked Mobile Content -->
+    <main class="flex-1 px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <section class="rounded-lg bg-surface-container border border-outline-variant p-gutter-lg shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h1 class="font-headline text-headline-md text-on-surface">Your preferences</h1>
+          <span class="font-label text-label-sm text-on-surface-variant">Banashankari · Medium</span>
+        </div>
+        <button type="button" disabled class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-md rounded bg-surface-container-high text-on-surface-variant border border-outline-variant cursor-not-allowed opacity-70">
+          <span class="font-label text-label-lg">Get recommendations</span>
+        </button>
+      </section>
+
+      <div role="alert" class="rounded-lg bg-error-container border border-error/30 px-gutter-lg py-gutter-md flex items-start gap-gutter-md">
+        <span class="material-symbols-outlined text-[20px] text-on-error-container shrink-0 mt-0.5" aria-hidden="true">error</span>
+        <p class="font-body text-body-md text-on-error-container text-pretty">Recommendation failed. Check the API and try again.</p>
+      </div>
+
+      <section class="rounded-lg bg-surface-container border border-outline-variant p-gutter-xl shadow-[0_8px_24px_rgba(0,0,0,0.32)] flex flex-col items-center text-center gap-gutter-lg">
+        <div class="w-14 h-14 rounded-full bg-error-container border border-error/30 flex items-center justify-center text-on-error-container">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">cloud_off</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-on-surface text-balance">Cannot reach the recommendation service</h2>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty">Check that the API is running at http://127.0.0.1:8000, then try again.</p>
+        </div>
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-md rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          <span class="font-label text-label-lg">Retry</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

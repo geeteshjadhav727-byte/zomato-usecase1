@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/api/main.py": {
+      "maxDuration": 120,
+      "includeFiles": "{data/processed/restaurants.parquet,src/ui/static/**}",
+      "excludeFiles": "{.venv/**,.pytest_cache/**,tests/**,docs/**,stitch_zomato_ai_restaurant_recommender/**,data/raw/**,**/__pycache__/**,zomato_use_case.egg-info/**}"
+    }
+  }
+}
