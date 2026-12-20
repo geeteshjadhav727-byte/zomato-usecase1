@@ -80,7 +80,7 @@ Vercel Python Function
 | Restaurant store | `data/processed/restaurants.parquet` exists locally, about 3.2 MB, 12,494 rows | `.gitignore` ignores `data/processed/*`. The file is not in the Git repository, so a Git deployment will not contain it. |
 | Raw dataset cache | `data/raw/zomato_raw.parquet`, about 5.6 MB, ignored by Git | Not needed at runtime. Leave it out of the deployment. |
 | Secrets | `.env` is ignored by Git | Put `LLM_API_KEY` in Vercel environment variables. |
-| Dependencies | Root `requirements.txt` installs ingestion, API, Streamlit, and test packages | Vercel installs this file. Streamlit, test tools, and ingestion-only packages increase bundle size and cold-start time. |
+| Dependencies | The repository contains both `pyproject.toml` and `requirements.txt` | When both files exist and there is no lockfile, Vercel installs dependencies from `pyproject.toml`. The runtime packages must be listed in `[project].dependencies` there. |
 | Import chain | Importing `src.api.main` loads `src.ingestion.build_store`, which imports `src.ingestion.load_dataset`. `datasets` is imported only inside `load_raw_dataframe()` when ingestion downloads data from Hugging Face. | The deployed API loads the processed store without the `datasets` package. |
 | Python | `pyproject.toml` requires Python `>=3.11`; local environment uses Python 3.13 | Vercel supports Python 3.12, 3.13, 3.14, and 3.15, and defaults to 3.12. Pin 3.13 to match the local environment. |
 | Git remote | `origin` is `https://github.com/geeteshjadhav727-byte/Zomato-usecase.git`, branch `main` | The GitHub repository can be imported into Vercel for automatic deployments. |
@@ -173,9 +173,24 @@ Alternative, if the Parquet file should stay out of Git: add a Vercel build comm
 
 ### 5.4 Use a runtime dependency list
 
-Vercel installs dependencies from the root `requirements.txt` when that file is present. Replace its deployment contents with the packages the API imports, or create a separate runtime file and point the deployment at it. The root file can remain the full local development list only if Vercel is configured to install a different file.
+When a project contains both `pyproject.toml` and `requirements.txt` and has no lockfile, Vercel installs dependencies from `pyproject.toml` and does not use `requirements.txt`. List the runtime dependencies in `[project].dependencies` in `pyproject.toml`:
 
-`requirements.txt` contains the runtime dependencies installed by Vercel. `requirements-dev.txt` includes that file and adds the packages used for local ingestion, the local server, Streamlit, and tests.
+```toml
+[project]
+dependencies = [
+  "pydantic>=2.6",
+  "pydantic-settings>=2.2",
+  "python-dotenv>=1.0",
+  "pandas>=2.2",
+  "pyarrow>=15.0",
+  "openai>=1.30",
+  "fastapi>=0.110",
+]
+```
+
+If these packages are missing from `pyproject.toml`, the build can finish while the function fails on startup with `ModuleNotFoundError`, and every request returns `500 FUNCTION_INVOCATION_FAILED`.
+
+`requirements.txt` contains the same runtime dependencies. `requirements-dev.txt` includes that file and adds the packages used for local ingestion, the local server, Streamlit, and tests.
 
 Runtime dependencies:
 
@@ -411,6 +426,7 @@ If the function bundle size is unclear, set `VERCEL_ANALYZE_BUILD_OUTPUT=1`, red
 | `/health` returns `"status": "degraded"` and says the processed store was not found | `restaurants.parquet` was ignored by Git or excluded from the bundle | Allow and commit the file, and keep it in `includeFiles` |
 | Function fails during import with `ModuleNotFoundError: datasets` | An older copy of `src/ingestion/load_dataset.py` imports `datasets` at module level, and the runtime dependencies omit it | Use the version that imports `datasets` inside `load_raw_dataframe()` |
 | Function fails during import with a missing `pandas`, `pyarrow`, `openai`, or `fastapi` module | Runtime dependencies are incomplete | Add the missing package to the dependency file Vercel installs |
+| Every page and route returns `500 FUNCTION_INVOCATION_FAILED` | The function crashed while loading. A common cause is that Vercel installed dependencies from `pyproject.toml`, which did not list `fastapi` and the other runtime packages | Add the runtime dependencies to `[project].dependencies` in `pyproject.toml`, then check the runtime logs for `ModuleNotFoundError` |
 | UI loads without styles or scripts | Static files are missing from the deployment, or requests for them are not reaching the files | Include `src/ui/static/**` and check `/styles.css`, `/app.js`, `/animations.js`, `/vendor/gsap.min.js`, and `/vendor/SplitText.min.js` directly |
 | UI status says the API is unavailable, and requests go to `127.0.0.1:8000` | **API base URL** was changed to the local address | Set **API base URL** to the Vercel origin and reload |
 | `POST /recommend` with AI ranking returns HTTP 503 and mentions `LLM_API_KEY` | Key is missing for that Vercel environment | Add `LLM_API_KEY` to Production or Preview and redeploy |
@@ -438,7 +454,7 @@ If the function bundle size is unclear, set `VERCEL_ANALYZE_BUILD_OUTPUT=1`, red
 
 | File | Change |
 | --- | --- |
-| `pyproject.toml` | Add `[tool.vercel] entrypoint = "src.api.main:app"` |
+| `pyproject.toml` | Add `[tool.vercel] entrypoint = "src.api.main:app"` and list the runtime dependencies in `[project].dependencies` |
 | `.python-version` | Add `3.13` |
 | `vercel.json` | Set duration, include the store and UI assets, exclude unused files |
 | `.gitignore` | Allow `data/processed/restaurants.parquet` to be committed |
@@ -455,6 +471,7 @@ If the function bundle size is unclear, set `VERCEL_ANALYZE_BUILD_OUTPUT=1`, red
 ### Prepare
 
 - [ ] `pyproject.toml` points Vercel to `src.api.main:app`
+- [ ] `pyproject.toml` lists the runtime dependencies, including `fastapi`, `pandas`, `pyarrow`, and `openai`
 - [ ] `.python-version` contains `3.13`
 - [ ] `vercel.json` includes the store and UI assets and sets `maxDuration`
 - [ ] `.gitignore` allows `data/processed/restaurants.parquet`
